@@ -27,7 +27,7 @@ export default async function FolderPage({
 
   return (
     <AppShell activeFolderId={folder.id}>
-      <h1 className="mb-4 text-xl font-bold">{folder.name}</h1>
+      <h1 className="mb-6 text-[26px] font-bold leading-[1.3]">{folder.name}</h1>
       <LinkGrid links={folderLinks} folders={folders} />
     </AppShell>
   );

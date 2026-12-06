@@ -5,7 +5,7 @@ import { folders, links } from "@/lib/mock-data";
 export default function Home() {
   return (
     <AppShell allActive>
-      <h1 className="mb-4 text-xl font-bold">All</h1>
+      <h1 className="mb-6 text-[26px] font-bold leading-[1.3]">All</h1>
       <LinkGrid links={links} folders={folders} />
     </AppShell>
   );

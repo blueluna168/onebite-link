@@ -18,24 +18,22 @@ export default function Sidebar({
   activeFolderId,
 }: SidebarProps) {
   return (
-    <aside className="w-56 shrink-0 border-r border-zinc-200 p-3 dark:border-zinc-800">
+    <aside className="card w-full shrink-0 rounded-[16px] bg-[var(--card)] p-2 sm:sticky sm:top-[92px] sm:w-[216px]">
       <nav aria-label="폴더" className="flex flex-col gap-3">
         <Link
           href="/"
           aria-current={allActive ? "page" : undefined}
-          className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+          className={`nav-item flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[16px] leading-[1.4] ${
             allActive
-              ? "bg-zinc-100 font-semibold dark:bg-zinc-900"
-              : "text-zinc-600 hover:bg-zinc-100 hover:text-foreground dark:text-zinc-400 dark:hover:bg-zinc-900"
+              ? "bg-[var(--accent-soft)] font-bold text-[var(--accent)]"
+              : "text-[var(--text-sub)]"
           }`}
         >
           <span>All</span>
-          <span className="text-xs tabular-nums text-zinc-500">
-            {totalCount}
-          </span>
+          <span className="text-[14px] tabular-nums">{totalCount}</span>
         </Link>
         <div>
-          <p className="px-3 pb-1 text-xs font-medium text-zinc-400 dark:text-zinc-500">
+          <p className="px-3 pb-1 text-[14px] leading-[1.4] text-[var(--text-sub)]">
             폴더
           </p>
           <FolderList

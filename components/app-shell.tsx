@@ -23,7 +23,7 @@ export default function AppShell({
   return (
     <>
       <Header />
-      <div className="flex flex-1">
+      <div className="mx-auto flex w-full max-w-[920px] flex-1 flex-col gap-6 px-5 pt-9 pb-16 sm:flex-row sm:items-start">
         <Sidebar
           folders={folders}
           counts={counts}
@@ -31,7 +31,7 @@ export default function AppShell({
           allActive={allActive}
           activeFolderId={activeFolderId}
         />
-        <main className="min-w-0 flex-1 p-6">{children}</main>
+        <main className="w-full min-w-0 max-w-[640px] flex-1">{children}</main>
       </div>
     </>
   );
