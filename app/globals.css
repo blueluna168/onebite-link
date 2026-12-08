@@ -84,41 +84,72 @@ body {
   transform: scale(0.98);
 }
 
-/* 폴더 삭제 버튼: 폴더 행에 마우스를 올리거나 키보드 포커스가 갔을 때만 보인다 */
-.folder-delete {
-  opacity: 0;
-  transition:
-    opacity 0.2s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.folder-row:hover .folder-delete,
-.folder-delete:focus-visible {
-  opacity: 1;
-}
-
-.folder-delete:hover {
-  background: var(--hover-bg);
-  color: var(--error);
-}
-
-/* 마우스가 없는 터치 기기에서는 항상 보이게 한다 */
-@media (hover: none) {
-  .folder-delete {
-    opacity: 1;
-  }
-}
-
 .nav-item {
   transition:
     background-color 0.2s ease,
     color 0.2s ease;
 }
 
-.nav-item:not([aria-current="page"]):hover {
+.nav-item:not([aria-current="page"]):hover,
+.folder-row:hover .nav-item:not([aria-current="page"]) {
   background: var(--hover-bg);
   color: var(--text);
+}
+
+/*
+ * 폴더 행의 수정·삭제 버튼: 행에 마우스를 올리거나 키보드 포커스가 들어오면
+ * 링크 수 자리에 나타난다. 숨김은 버튼 자체에 건다 (감싸는 요소에 걸면
+ * 그 안에서 열리는 모달까지 클릭이 막힌다).
+ */
+.folder-action {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.folder-row:hover .folder-action,
+.folder-row:focus-within .folder-action {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.folder-row:hover .folder-count,
+.folder-row:focus-within .folder-count {
+  display: none;
+}
+
+/* 버튼 두 개(28px × 2)가 폴더 이름을 가리지 않게 자리를 비운다 */
+.folder-row:hover .nav-item,
+.folder-row:focus-within .nav-item {
+  padding-right: 72px;
+}
+
+.folder-action:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--accent);
+}
+
+.folder-action-danger:hover {
+  color: var(--error);
+}
+
+/* 마우스가 없는 터치 기기에서는 버튼을 항상 보여 준다 */
+@media (hover: none) {
+  .folder-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .folder-count {
+    display: none;
+  }
+
+  .folder-row .nav-item {
+    padding-right: 72px;
+  }
 }
 
 .link-hover {

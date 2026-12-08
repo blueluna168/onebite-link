@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deleteFolder } from "@/lib/actions";
-import type { Folder } from "@/lib/types";
+import { UNASSIGNED_LABEL, type Folder } from "@/lib/types";
 import Modal from "./modal";
 
 type DeleteFolderModalProps = {
@@ -40,7 +40,7 @@ export default function DeleteFolderModal({
           삭제할까요?
         </p>
         <p className="text-[14px] leading-[1.4] text-[var(--text-sub)]">
-          폴더에 담긴 링크는 삭제되지 않고 All에 남습니다.
+          폴더에 담긴 링크는 삭제되지 않고 {UNASSIGNED_LABEL}으로 옮겨집니다.
         </p>
         {failed && (
           <p

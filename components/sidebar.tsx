@@ -6,16 +6,20 @@ type SidebarProps = {
   folders: Folder[];
   counts: Record<string, number>;
   totalCount: number;
+  unassignedCount: number;
   allActive?: boolean;
   activeFolderId?: string;
+  unassignedActive?: boolean;
 };
 
 export default function Sidebar({
   folders,
   counts,
   totalCount,
+  unassignedCount,
   allActive = false,
   activeFolderId,
+  unassignedActive = false,
 }: SidebarProps) {
   return (
     <aside className="card w-full shrink-0 rounded-[16px] bg-[var(--card)] p-2 sm:sticky sm:top-[92px] sm:w-[216px]">
@@ -23,8 +27,7 @@ export default function Sidebar({
         <Link
           href="/"
           aria-current={allActive ? "page" : undefined}
-          // 오른쪽 여백은 폴더 행의 삭제 버튼 자리(32px + 간격 4px)만큼 비워 숫자 열을 맞춘다.
-          className={`nav-item mr-9 flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[16px] leading-[1.4] ${
+          className={`nav-item flex items-center justify-between rounded-[12px] px-3 py-2.5 text-[16px] leading-[1.4] ${
             allActive
               ? "bg-[var(--accent-soft)] font-bold text-[var(--accent)]"
               : "text-[var(--text-sub)]"
@@ -41,6 +44,8 @@ export default function Sidebar({
             folders={folders}
             counts={counts}
             activeFolderId={activeFolderId}
+            unassignedCount={unassignedCount}
+            unassignedActive={unassignedActive}
           />
         </div>
       </nav>

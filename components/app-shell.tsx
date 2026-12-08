@@ -1,4 +1,5 @@
 import { getFolders } from "@/lib/folders";
+import { getUnassignedLinks } from "@/lib/links";
 import { links } from "@/lib/mock-data";
 import Header from "./header";
 import Sidebar from "./sidebar";
@@ -9,12 +10,15 @@ type AppShellProps = {
   allActive?: boolean;
   // 폴더 페이지에서 현재 보고 있는 폴더
   activeFolderId?: string;
+  // 미지정 페이지를 보고 있을 때
+  unassignedActive?: boolean;
 };
 
 export default async function AppShell({
   children,
   allActive = false,
   activeFolderId,
+  unassignedActive = false,
 }: AppShellProps) {
   const folders = await getFolders();
   const counts: Record<string, number> = {};
@@ -30,8 +34,10 @@ export default async function AppShell({
           folders={folders}
           counts={counts}
           totalCount={links.length}
+          unassignedCount={getUnassignedLinks(links, folders).length}
           allActive={allActive}
           activeFolderId={activeFolderId}
+          unassignedActive={unassignedActive}
         />
         <main className="w-full min-w-0 max-w-[640px] flex-1">{children}</main>
       </div>

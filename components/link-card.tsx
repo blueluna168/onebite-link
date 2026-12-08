@@ -1,7 +1,8 @@
-import type { LinkItem } from "@/lib/types";
+import { UNASSIGNED_LABEL, type LinkItem } from "@/lib/types";
 
 type LinkCardProps = {
   link: LinkItem;
+  // 없으면 '미지정' 뱃지를 보여준다.
   folderName?: string;
 };
 
@@ -31,9 +32,13 @@ export default function LinkCard({ link, folderName }: LinkCardProps) {
         <span className="truncate text-[14px] leading-[1.4] text-[var(--text-sub)]">
           {hostnameOf(link.url)}
         </span>
-        {folderName && (
+        {folderName ? (
           <span className="shrink-0 rounded-[8px] bg-[var(--accent-soft)] px-2.5 py-1 text-[14px] leading-[1.4] text-[var(--accent)]">
             {folderName}
+          </span>
+        ) : (
+          <span className="shrink-0 rounded-[8px] bg-[var(--hover-bg)] px-2.5 py-1 text-[14px] leading-[1.4] text-[var(--text-sub)]">
+            {UNASSIGNED_LABEL}
           </span>
         )}
       </div>

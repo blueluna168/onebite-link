@@ -21,7 +21,7 @@ export default function DeleteFolderButton({
         type="button"
         aria-label={`${folder.name} 폴더 삭제`}
         onClick={() => setOpen(true)}
-        className="folder-delete flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-sub)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+        className="folder-action folder-action-danger flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-[8px] text-[var(--text-sub)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
       >
         <svg
           aria-hidden="true"
@@ -31,7 +31,7 @@ export default function DeleteFolderButton({
           strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-[18px]"
+          className="size-[17px]"
         >
           <path d="M3.5 5.5h13" />
           <path d="M8 5.5V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5" />

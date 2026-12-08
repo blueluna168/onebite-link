@@ -19,6 +19,27 @@ export async function getFolders(): Promise<Folder[]> {
   return readFolders();
 }
 
+export type RenameFolderResult =
+  | { ok: true }
+  | { ok: false; reason: "duplicate" | "not-found" };
+
+export async function renameFolder(
+  id: string,
+  name: string,
+): Promise<RenameFolderResult> {
+  const folders = await readFolders();
+  if (!folders.some((f) => f.id === id)) {
+    return { ok: false, reason: "not-found" };
+  }
+  // 자기 자신을 뺀 나머지와 이름이 겹치는지 본다.
+  if (folders.some((f) => f.id !== id && f.name === name)) {
+    return { ok: false, reason: "duplicate" };
+  }
+  const next = folders.map((f) => (f.id === id ? { ...f, name } : f));
+  await writeFile(FILE, JSON.stringify(next, null, 2) + "\n");
+  return { ok: true };
+}
+
 export async function removeFolder(id: string): Promise<void> {
   const folders = await readFolders();
   const rest = folders.filter((f) => f.id !== id);
