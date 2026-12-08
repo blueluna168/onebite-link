@@ -9,7 +9,7 @@ import {
   removeFolder,
   renameFolder,
 } from "./folders";
-import { addLink, LINKS_TAG, removeLink } from "./links";
+import { addLink, editLink, LINKS_TAG, removeLink } from "./links";
 import { fetchOpenGraph, OpenGraphError, parseHttpUrl } from "./og";
 import { UNASSIGNED_LABEL } from "./types";
 
@@ -50,6 +50,50 @@ export async function createLink(formData: FormData): Promise<LinkFormState> {
 
   updateTag(LINKS_TAG);
   redirect(`/folder/${folderId}`);
+}
+
+export type EditLinkState = { ok: boolean; error?: string };
+
+// 링크의 폴더·제목·설명만 바꾼다. 주소와 썸네일은 그대로 둔다.
+export async function updateLink(
+  id: string,
+  formData: FormData,
+): Promise<EditLinkState> {
+  if (typeof id !== "string" || !id) {
+    return { ok: false, error: "링크를 찾을 수 없습니다." };
+  }
+
+  const rawTitle = formData.get("title");
+  const title = typeof rawTitle === "string" ? rawTitle.trim() : "";
+  if (!title) return { ok: false, error: "제목을 입력해 주세요." };
+  if (title.length > 200) {
+    return { ok: false, error: "제목은 200자 이하로 입력해 주세요." };
+  }
+
+  const rawDescription = formData.get("description");
+  const description =
+    typeof rawDescription === "string" ? rawDescription.trim() : "";
+  if (description.length > 500) {
+    return { ok: false, error: "설명은 500자 이하로 입력해 주세요." };
+  }
+
+  // 빈 값은 미지정. 그 외에는 실제로 있는 폴더여야 한다.
+  const rawFolderId = formData.get("folderId");
+  const folderId = typeof rawFolderId === "string" ? rawFolderId : "";
+  if (folderId && !(await getFolders()).some((f) => f.id === folderId)) {
+    return { ok: false, error: "선택한 폴더를 찾을 수 없습니다." };
+  }
+
+  const found = await editLink(id, { folderId, title, description });
+  if (!found) {
+    return {
+      ok: false,
+      error: "링크를 찾을 수 없습니다. 이미 삭제되었을 수 있습니다.",
+    };
+  }
+
+  updateTag(LINKS_TAG);
+  return { ok: true };
 }
 
 export async function deleteLink(id: string): Promise<void> {

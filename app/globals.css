@@ -153,6 +153,10 @@ body {
 }
 
 .link-action:hover {
+  color: var(--accent);
+}
+
+.link-action-danger:hover {
   color: var(--error);
 }
 

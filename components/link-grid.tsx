@@ -34,7 +34,11 @@ export default function LinkGrid({
       {links.map((link) => (
         <li key={link.id}>
           {/* 폴더 이름이 없으면 LinkCard가 '미지정'으로 표시한다 */}
-          <LinkCard link={link} folderName={folderNames.get(link.folderId)} />
+          <LinkCard
+            link={link}
+            folderName={folderNames.get(link.folderId)}
+            folders={folders}
+          />
         </li>
       ))}
     </ul>

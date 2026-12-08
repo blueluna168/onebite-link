@@ -28,6 +28,17 @@ export async function addLink(data: Omit<LinkItem, "id">): Promise<LinkItem> {
   return link;
 }
 
+export async function editLink(
+  id: string,
+  changes: Pick<LinkItem, "folderId" | "title" | "description">,
+): Promise<boolean> {
+  const links = await readLinks();
+  if (!links.some((l) => l.id === id)) return false;
+  const next = links.map((l) => (l.id === id ? { ...l, ...changes } : l));
+  await writeFile(FILE, JSON.stringify(next, null, 2) + "\n");
+  return true;
+}
+
 export async function removeLink(id: string): Promise<void> {
   const links = await readLinks();
   const rest = links.filter((l) => l.id !== id);
