@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { createFolder, type CreateFolderState } from "@/lib/actions";
+import Modal from "./modal";
 
 type NewFolderModalProps = {
   onClose: () => void;
@@ -10,8 +11,6 @@ type NewFolderModalProps = {
 const initialState: CreateFolderState = { ok: false };
 
 export default function NewFolderModal({ onClose }: NewFolderModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-
   const [state, formAction, pending] = useActionState(
     async (_prev: CreateFolderState, formData: FormData) => {
       const result = await createFolder(formData);
@@ -21,29 +20,9 @@ export default function NewFolderModal({ onClose }: NewFolderModalProps) {
     initialState,
   );
 
-  // 네이티브 dialog의 모달 모드: 화면 가운데 배치, Esc 닫기, 포커스 가두기를 브라우저가 처리한다.
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialogRef}
-      onClose={onClose}
-      onClick={(event) => {
-        // 모달 바깥(배경)을 누르면 닫는다.
-        if (event.target === event.currentTarget) onClose();
-      }}
-      aria-labelledby="new-folder-title"
-      className="m-auto w-[calc(100%-40px)] max-w-[400px] rounded-[16px] bg-[var(--card)] p-0 text-[var(--text)] shadow-[0_8px_32px_rgba(0,0,0,0.16)] backdrop:bg-black/40"
-    >
-      <form action={formAction} className="flex flex-col gap-6 p-5">
-        <h2
-          id="new-folder-title"
-          className="text-[20px] font-bold leading-[1.4]"
-        >
-          새 폴더
-        </h2>
+    <Modal title="새 폴더" onClose={onClose}>
+      <form action={formAction} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <label
             htmlFor="folder-name"
@@ -95,6 +74,6 @@ export default function NewFolderModal({ onClose }: NewFolderModalProps) {
           </button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   );
 }

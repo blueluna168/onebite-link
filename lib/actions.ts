@@ -1,7 +1,19 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { addFolder, FOLDERS_TAG } from "./folders";
+import { redirect } from "next/navigation";
+import { addFolder, FOLDERS_TAG, removeFolder } from "./folders";
+
+// redirectHome: 삭제하는 폴더의 페이지를 보고 있던 경우, 사라진 페이지 대신 인덱스로 보낸다.
+export async function deleteFolder(
+  id: string,
+  redirectHome: boolean,
+): Promise<void> {
+  if (typeof id !== "string" || !id) return;
+  await removeFolder(id);
+  updateTag(FOLDERS_TAG);
+  if (redirectHome === true) redirect("/");
+}
 
 export type CreateFolderState = { ok: boolean; error?: string };
 

@@ -13,6 +13,7 @@
   --accent-soft-hover: #d6e9ff;
   --disabled: #dcdee3;
   --error: #f04452;
+  --error-hover: #d93a47;
   --success: #30b06e;
   --input-bg: #f4f4f4;
   --hover-bg: #f2f4f6;
@@ -67,6 +68,46 @@ body {
 
 .btn-secondary:active {
   transform: scale(0.98);
+}
+
+.btn-danger {
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-danger:not(:disabled):hover {
+  background: var(--error-hover);
+}
+
+.btn-danger:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* 폴더 삭제 버튼: 폴더 행에 마우스를 올리거나 키보드 포커스가 갔을 때만 보인다 */
+.folder-delete {
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.folder-row:hover .folder-delete,
+.folder-delete:focus-visible {
+  opacity: 1;
+}
+
+.folder-delete:hover {
+  background: var(--hover-bg);
+  color: var(--error);
+}
+
+/* 마우스가 없는 터치 기기에서는 항상 보이게 한다 */
+@media (hover: none) {
+  .folder-delete {
+    opacity: 1;
+  }
 }
 
 .nav-item {

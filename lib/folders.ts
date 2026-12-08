@@ -19,6 +19,14 @@ export async function getFolders(): Promise<Folder[]> {
   return readFolders();
 }
 
+export async function removeFolder(id: string): Promise<void> {
+  const folders = await readFolders();
+  const rest = folders.filter((f) => f.id !== id);
+  // 이미 없는 폴더면 쓸 것이 없다.
+  if (rest.length === folders.length) return;
+  await writeFile(FILE, JSON.stringify(rest, null, 2) + "\n");
+}
+
 export type AddFolderResult =
   | { ok: true; folder: Folder }
   | { ok: false; reason: "duplicate" };
