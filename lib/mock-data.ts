@@ -1,13 +1,7 @@
-import type { Folder, LinkItem } from "./types";
+import type { LinkItem } from "./types";
 
-// 임시 데이터: 실제 저장소가 붙으면 이 파일을 대체한다.
-export const folders: Folder[] = [
-  { id: "dev", name: "개발" },
-  { id: "design", name: "디자인" },
-  { id: "reading", name: "읽을거리" },
-  { id: "tools", name: "도구" },
-];
-
+// 임시 데이터: 링크 저장 기능이 붙으면 이 파일을 대체한다.
+// 폴더 목록은 lib/folders.ts(data/folders.json)에서 읽는다.
 export const links: LinkItem[] = [
   {
     id: "1",

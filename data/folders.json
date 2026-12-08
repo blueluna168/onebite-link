@@ -1,0 +1,22 @@
+[
+  {
+    "id": "dev",
+    "name": "개발"
+  },
+  {
+    "id": "design",
+    "name": "디자인"
+  },
+  {
+    "id": "reading",
+    "name": "읽을거리"
+  },
+  {
+    "id": "tools",
+    "name": "도구"
+  },
+  {
+    "id": "04bdd405",
+    "name": "여행"
+  }
+]

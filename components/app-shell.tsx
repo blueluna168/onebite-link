@@ -1,4 +1,5 @@
-import { folders, links } from "@/lib/mock-data";
+import { getFolders } from "@/lib/folders";
+import { links } from "@/lib/mock-data";
 import Header from "./header";
 import Sidebar from "./sidebar";
 
@@ -10,11 +11,12 @@ type AppShellProps = {
   activeFolderId?: string;
 };
 
-export default function AppShell({
+export default async function AppShell({
   children,
   allActive = false,
   activeFolderId,
 }: AppShellProps) {
+  const folders = await getFolders();
   const counts: Record<string, number> = {};
   for (const link of links) {
     counts[link.folderId] = (counts[link.folderId] ?? 0) + 1;

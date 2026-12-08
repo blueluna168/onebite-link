@@ -10,6 +10,7 @@
   --accent: #3182f6;
   --accent-hover: #1b64da;
   --accent-soft: #e8f3ff;
+  --accent-soft-hover: #d6e9ff;
   --disabled: #dcdee3;
   --error: #f04452;
   --success: #30b06e;
@@ -46,11 +47,25 @@ body {
     transform 0.2s ease;
 }
 
-.btn-primary:hover {
+.btn-primary:not(:disabled):hover {
   background: var(--accent-hover);
 }
 
-.btn-primary:active {
+.btn-primary:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background: var(--accent-soft-hover);
+}
+
+.btn-secondary:active {
   transform: scale(0.98);
 }
 
