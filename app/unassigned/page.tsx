@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import AppShell from "@/components/app-shell";
 import LinkGrid from "@/components/link-grid";
 import { getFolders } from "@/lib/folders";
-import { getUnassignedLinks } from "@/lib/links";
-import { links } from "@/lib/mock-data";
+import { getLinks, getUnassignedLinks } from "@/lib/links";
 import { UNASSIGNED_LABEL } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function UnassignedPage() {
-  const folders = await getFolders();
+  const [folders, links] = await Promise.all([getFolders(), getLinks()]);
 
   return (
     <AppShell unassignedActive>

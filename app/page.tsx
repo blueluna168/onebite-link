@@ -1,10 +1,10 @@
 import AppShell from "@/components/app-shell";
 import LinkGrid from "@/components/link-grid";
 import { getFolders } from "@/lib/folders";
-import { links } from "@/lib/mock-data";
+import { getLinks } from "@/lib/links";
 
 export default async function Home() {
-  const folders = await getFolders();
+  const [folders, links] = await Promise.all([getFolders(), getLinks()]);
 
   return (
     <AppShell allActive>

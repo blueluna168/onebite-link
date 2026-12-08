@@ -1,6 +1,5 @@
 import { getFolders } from "@/lib/folders";
-import { getUnassignedLinks } from "@/lib/links";
-import { links } from "@/lib/mock-data";
+import { getLinks, getUnassignedLinks } from "@/lib/links";
 import Header from "./header";
 import Sidebar from "./sidebar";
 
@@ -20,7 +19,7 @@ export default async function AppShell({
   activeFolderId,
   unassignedActive = false,
 }: AppShellProps) {
-  const folders = await getFolders();
+  const [folders, links] = await Promise.all([getFolders(), getLinks()]);
   const counts: Record<string, number> = {};
   for (const link of links) {
     counts[link.folderId] = (counts[link.folderId] ?? 0) + 1;

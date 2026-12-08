@@ -5,10 +5,52 @@ import { redirect } from "next/navigation";
 import {
   addFolder,
   FOLDERS_TAG,
+  getFolders,
   removeFolder,
   renameFolder,
 } from "./folders";
+import { addLink, LINKS_TAG } from "./links";
+import { fetchOpenGraph, OpenGraphError, parseHttpUrl } from "./og";
 import { UNASSIGNED_LABEL } from "./types";
+
+export type LinkFormState = { error?: string };
+
+export async function createLink(formData: FormData): Promise<LinkFormState> {
+  const rawUrl = formData.get("url");
+  const url = typeof rawUrl === "string" ? parseHttpUrl(rawUrl) : null;
+  if (!url) {
+    return { error: "http 또는 https로 시작하는 주소를 입력해 주세요." };
+  }
+
+  const folderId = formData.get("folderId");
+  const folders = await getFolders();
+  if (typeof folderId !== "string" || !folders.some((f) => f.id === folderId)) {
+    return { error: "폴더를 선택해 주세요." };
+  }
+
+  // /api/og 와 같은 함수로 제목·설명·썸네일을 가져온다.
+  let og;
+  try {
+    og = await fetchOpenGraph(url.href);
+  } catch (error) {
+    if (error instanceof OpenGraphError) {
+      return { error: `링크 정보를 가져오지 못했습니다. ${error.message}` };
+    }
+    throw error;
+  }
+
+  await addLink({
+    // 주소는 사용자가 입력한 것을 그대로 보관한다.
+    url: url.href,
+    title: og.title,
+    description: og.description,
+    image: og.image,
+    folderId,
+  });
+
+  updateTag(LINKS_TAG);
+  redirect(`/folder/${folderId}`);
+}
 
 export type FolderFormState = { ok: boolean; error?: string };
 

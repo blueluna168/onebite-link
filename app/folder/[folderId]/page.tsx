@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import AppShell from "@/components/app-shell";
 import LinkGrid from "@/components/link-grid";
 import { getFolders } from "@/lib/folders";
-import { links } from "@/lib/mock-data";
+import { getLinks } from "@/lib/links";
 
-// 빌드 시점에 있던 폴더는 미리 만들어 두고, 이후 추가된 폴더는 첫 방문 때 렌더링된다.
-export async function generateStaticParams() {
-  const folders = await getFolders();
-  return folders.map((folder) => ({ folderId: folder.id }));
-}
+// 폴더 페이지는 미리 만들어 두지 않고 방문할 때마다 그린다.
+// (generateStaticParams로 미리 만들어 두면, 링크·폴더를 바꾼 직후의 첫 방문에
+//  바뀌기 전 화면이 한 번 나온다.)
+// 헤더와 사이드바는 fallback으로 먼저 보이고, 폴더 내용이 곧바로 이어서 채워진다.
 
 export async function generateMetadata({
   params,
@@ -19,11 +19,31 @@ export async function generateMetadata({
   return { title: folder ? `${folder.name} | 한입 링크` : "한입 링크" };
 }
 
-export default async function FolderPage({
+export default function FolderPage({
   params,
 }: PageProps<"/folder/[folderId]">) {
-  const { folderId } = await params;
-  const folders = await getFolders();
+  return (
+    <Suspense fallback={<FolderPageFallback />}>
+      {params.then(({ folderId }) => (
+        <FolderContent folderId={folderId} />
+      ))}
+    </Suspense>
+  );
+}
+
+function FolderPageFallback() {
+  return (
+    <AppShell>
+      <div
+        aria-hidden="true"
+        className="mb-6 h-[34px] w-32 rounded-[8px] bg-[var(--disabled)]"
+      />
+    </AppShell>
+  );
+}
+
+async function FolderContent({ folderId }: { folderId: string }) {
+  const [folders, links] = await Promise.all([getFolders(), getLinks()]);
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) notFound();
 

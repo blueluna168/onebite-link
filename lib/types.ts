@@ -13,4 +13,6 @@ export type LinkItem = {
   url: string;
   description: string;
   folderId: string;
+  // 오픈 그래프에서 가져온 썸네일 주소. 없는 링크도 있다.
+  image?: string | null;
 };

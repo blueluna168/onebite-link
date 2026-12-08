@@ -20,8 +20,19 @@ export default function LinkCard({ link, folderName }: LinkCardProps) {
       href={link.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="card card-hover flex h-full flex-col gap-2 rounded-[16px] bg-[var(--card)] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      className="card card-hover flex h-full flex-col gap-2 overflow-hidden rounded-[16px] bg-[var(--card)] p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
     >
+      {link.image && (
+        // 썸네일은 아무 사이트의 이미지나 올 수 있어 next/image 대신 img를 쓴다.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={link.image}
+          alt=""
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          className="-mx-5 -mt-5 mb-2 aspect-[1.91/1] w-[calc(100%+40px)] max-w-none bg-[var(--input-bg)] object-cover"
+        />
+      )}
       <h3 className="truncate text-[17px] font-bold leading-[1.4]">
         {link.title}
       </h3>
