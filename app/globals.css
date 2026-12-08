@@ -136,8 +136,37 @@ body {
   color: var(--error);
 }
 
+/* 링크 카드의 삭제 버튼: 카드에 마우스를 올리거나 키보드 포커스가 들어오면 우측 상단에 나타난다 */
+.link-action {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.link-card:hover .link-action,
+.link-card:focus-within .link-action {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.link-action:hover {
+  color: var(--error);
+}
+
+.link-action:active {
+  transform: scale(0.94);
+}
+
 /* 마우스가 없는 터치 기기에서는 버튼을 항상 보여 준다 */
 @media (hover: none) {
+  .link-action {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
   .folder-action {
     opacity: 1;
     pointer-events: auto;

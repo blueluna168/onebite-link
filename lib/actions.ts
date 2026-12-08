@@ -9,7 +9,7 @@ import {
   removeFolder,
   renameFolder,
 } from "./folders";
-import { addLink, LINKS_TAG } from "./links";
+import { addLink, LINKS_TAG, removeLink } from "./links";
 import { fetchOpenGraph, OpenGraphError, parseHttpUrl } from "./og";
 import { UNASSIGNED_LABEL } from "./types";
 
@@ -50,6 +50,12 @@ export async function createLink(formData: FormData): Promise<LinkFormState> {
 
   updateTag(LINKS_TAG);
   redirect(`/folder/${folderId}`);
+}
+
+export async function deleteLink(id: string): Promise<void> {
+  if (typeof id !== "string" || !id) return;
+  await removeLink(id);
+  updateTag(LINKS_TAG);
 }
 
 export type FolderFormState = { ok: boolean; error?: string };

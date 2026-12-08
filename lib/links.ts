@@ -28,6 +28,14 @@ export async function addLink(data: Omit<LinkItem, "id">): Promise<LinkItem> {
   return link;
 }
 
+export async function removeLink(id: string): Promise<void> {
+  const links = await readLinks();
+  const rest = links.filter((l) => l.id !== id);
+  // 이미 없는 링크면 쓸 것이 없다.
+  if (rest.length === links.length) return;
+  await writeFile(FILE, JSON.stringify(rest, null, 2) + "\n");
+}
+
 // 현재 존재하는 폴더 어디에도 속하지 않는 링크 (폴더 미지정 또는 폴더가 삭제된 경우)
 export function getUnassignedLinks(
   links: LinkItem[],
