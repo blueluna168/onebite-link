@@ -1,18 +1,9 @@
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "@/utils/supabase/static";
 import type { Folder, LinkItem } from "./types";
 
-// 링크 조회·추가·수정은 Supabase의 links 테이블을 쓴다.
-// 삭제는 아직 옮기지 않아서 아래 JSON 파일을 그대로 본다.
-const FILE = path.join(process.cwd(), "data", "links.json");
-
+// 링크는 Supabase의 links 테이블에 보관한다.
 export const LINKS_TAG = "links";
-
-async function readLinks(): Promise<LinkItem[]> {
-  return JSON.parse(await readFile(FILE, "utf-8"));
-}
 
 type LinkRow = {
   id: number;
@@ -91,11 +82,12 @@ export async function editLink(
 }
 
 export async function removeLink(id: string): Promise<void> {
-  const links = await readLinks();
-  const rest = links.filter((l) => l.id !== id);
-  // 이미 없는 링크면 쓸 것이 없다.
-  if (rest.length === links.length) return;
-  await writeFile(FILE, JSON.stringify(rest, null, 2) + "\n");
+  // 테이블의 id는 숫자라서, 숫자가 아닌 값은 지울 것이 없다.
+  if (!/^\d+$/.test(id)) return;
+
+  // 이미 없는 링크면 지워지는 행이 없을 뿐 오류는 아니다.
+  const { error } = await createClient().from("links").delete().eq("id", id);
+  if (error) throw new Error(`링크를 삭제하지 못했습니다. ${error.message}`);
 }
 
 // 현재 존재하는 폴더 어디에도 속하지 않는 링크 (폴더 미지정 또는 폴더가 삭제된 경우)
