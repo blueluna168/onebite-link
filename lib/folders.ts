@@ -1,18 +1,9 @@
-import { readFile, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "@/utils/supabase/static";
 import type { Folder } from "./types";
 
-// 폴더 조회·추가·이름 수정은 Supabase의 folders 테이블을 쓴다.
-// 삭제는 아직 옮기지 않아서 아래 JSON 파일을 그대로 본다.
-const FILE = path.join(process.cwd(), "data", "folders.json");
-
+// 폴더는 Supabase의 folders 테이블에 보관한다.
 export const FOLDERS_TAG = "folders";
-
-async function readFolders(): Promise<Folder[]> {
-  return JSON.parse(await readFile(FILE, "utf-8"));
-}
 
 type FolderRow = { id: number; name: string };
 
@@ -74,11 +65,13 @@ export async function renameFolder(
 }
 
 export async function removeFolder(id: string): Promise<void> {
-  const folders = await readFolders();
-  const rest = folders.filter((f) => f.id !== id);
-  // 이미 없는 폴더면 쓸 것이 없다.
-  if (rest.length === folders.length) return;
-  await writeFile(FILE, JSON.stringify(rest, null, 2) + "\n");
+  // 테이블의 id는 숫자라서, 숫자가 아닌 값은 지울 것이 없다.
+  if (!/^\d+$/.test(id)) return;
+
+  // 이미 없는 폴더면 지워지는 행이 없을 뿐 오류는 아니다.
+  // 이 폴더에 속한 링크는 외래 키(on delete set null)에 따라 folder_id가 비워진다.
+  const { error } = await createClient().from("folders").delete().eq("id", id);
+  if (error) throw new Error(`폴더를 삭제하지 못했습니다. ${error.message}`);
 }
 
 export type AddFolderResult =
