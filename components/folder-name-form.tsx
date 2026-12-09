@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useRef } from "react";
 import type { FolderFormState } from "@/lib/actions";
 
 type FolderNameFormProps = {
@@ -20,17 +20,36 @@ export default function FolderNameForm({
   const inputId = useId();
   const errorId = useId();
 
+  // 요청이 진행 중인지 기억한다. pending은 다시 그려진 뒤에야 버튼에 반영되므로,
+  // 그 사이에 들어온 두 번째 제출까지 막으려면 즉시 바뀌는 ref가 필요하다.
+  const submittingRef = useRef(false);
+
   const [state, formAction, pending] = useActionState(
     async (_prev: FolderFormState, formData: FormData) => {
-      const result = await submit(formData);
-      if (result.ok) onClose();
-      return result;
+      try {
+        const result = await submit(formData);
+        if (result.ok) onClose();
+        return result;
+      } finally {
+        submittingRef.current = false;
+      }
     },
     initialState,
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form
+      action={formAction}
+      onSubmit={(event) => {
+        // 이미 저장 중이면 다시 제출하지 않는다 (버튼 연타, Enter 반복 입력).
+        if (submittingRef.current) {
+          event.preventDefault();
+          return;
+        }
+        submittingRef.current = true;
+      }}
+      className="flex flex-col gap-6"
+    >
       <div className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-[14px] font-bold leading-[1.4]">
           폴더 이름
