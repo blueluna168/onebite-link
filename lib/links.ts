@@ -4,8 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "@/utils/supabase/static";
 import type { Folder, LinkItem } from "./types";
 
-// 링크 조회·추가는 Supabase의 links 테이블을 쓴다.
-// 수정·삭제는 아직 옮기지 않아서 아래 JSON 파일을 그대로 본다.
+// 링크 조회·추가·수정은 Supabase의 links 테이블을 쓴다.
+// 삭제는 아직 옮기지 않아서 아래 JSON 파일을 그대로 본다.
 const FILE = path.join(process.cwd(), "data", "links.json");
 
 export const LINKS_TAG = "links";
@@ -72,11 +72,22 @@ export async function editLink(
   id: string,
   changes: Pick<LinkItem, "folderId" | "title" | "description">,
 ): Promise<boolean> {
-  const links = await readLinks();
-  if (!links.some((l) => l.id === id)) return false;
-  const next = links.map((l) => (l.id === id ? { ...l, ...changes } : l));
-  await writeFile(FILE, JSON.stringify(next, null, 2) + "\n");
-  return true;
+  // 테이블의 id는 숫자라서, 숫자가 아닌 값은 조회하기 전에 걸러낸다.
+  if (!/^\d+$/.test(id)) return false;
+
+  const { data, error } = await createClient()
+    .from("links")
+    .update({
+      title: changes.title,
+      description: changes.description,
+      // 빈 값은 미지정이라 folder_id를 비운다.
+      folder_id: changes.folderId || null,
+    })
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(`링크를 수정하지 못했습니다. ${error.message}`);
+  // 바뀐 행이 없으면 이미 삭제된 링크다.
+  return data.length > 0;
 }
 
 export async function removeLink(id: string): Promise<void> {
