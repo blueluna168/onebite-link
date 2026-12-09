@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef } from "react";
 import { createLink, type LinkFormState } from "@/lib/actions";
 import type { Folder } from "@/lib/types";
 import FolderSelect from "./folder-select";
@@ -13,14 +13,32 @@ const initialState: LinkFormState = {};
 
 export default function NewLinkForm({ folders }: NewLinkFormProps) {
   // 저장에 성공하면 서버에서 해당 폴더 페이지로 이동시킨다.
+  // 요청이 진행 중인지 기억한다. pending은 다시 그려진 뒤에야 버튼에 반영되므로,
+  // 그 사이에 들어온 두 번째 제출까지 막으려면 즉시 바뀌는 ref가 필요하다.
+  const submittingRef = useRef(false);
+
   const [state, formAction, pending] = useActionState(
-    (_prev: LinkFormState, formData: FormData) => createLink(formData),
+    async (_prev: LinkFormState, formData: FormData) => {
+      try {
+        return await createLink(formData);
+      } finally {
+        submittingRef.current = false;
+      }
+    },
     initialState,
   );
 
   return (
     <form
       action={formAction}
+      onSubmit={(event) => {
+        // 이미 저장 중이면 다시 제출하지 않는다 (버튼 연타, Enter 반복 입력).
+        if (submittingRef.current) {
+          event.preventDefault();
+          return;
+        }
+        submittingRef.current = true;
+      }}
       className="card flex flex-col gap-6 rounded-[16px] bg-[var(--card)] p-5"
     >
       <div className="flex flex-col gap-2">
