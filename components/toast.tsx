@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 type ToastProps = {
   message: string;
@@ -30,4 +30,25 @@ export default function Toast({ message, onClose, duration = 3000 }: ToastProps)
       {message}
     </div>
   );
+}
+
+// 폼에서 토스트를 띄우고 닫는 상태를 한곳에서 다룬다.
+// 같은 문구가 연달아 나와도 토스트가 새로 뜨도록 id를 함께 둔다.
+export function useToast(initialMessage?: string) {
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(
+    initialMessage ? { id: 1, message: initialMessage } : null,
+  );
+
+  const showToast = useCallback(
+    (message: string) =>
+      setToast((prev) => ({ id: (prev?.id ?? 0) + 1, message })),
+    [],
+  );
+  const closeToast = useCallback(() => setToast(null), []);
+
+  const toastElement = toast && (
+    <Toast key={toast.id} message={toast.message} onClose={closeToast} />
+  );
+
+  return { showToast, toastElement };
 }

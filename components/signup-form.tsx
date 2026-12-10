@@ -1,28 +1,21 @@
 "use client";
 
-import { useCallback, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { validateSignup } from "@/lib/auth";
 import { signUp } from "@/lib/auth-actions";
 import AuthInput from "./auth-input";
-import Toast from "./toast";
+import { useToast } from "./toast";
 
 export default function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
-  // 같은 문구가 연달아 나와도 토스트가 새로 뜨도록 id를 함께 둔다
-  const [toast, setToast] = useState<{ id: number; message: string } | null>(
-    null,
-  );
+  const { showToast, toastElement } = useToast();
   const [pending, startTransition] = useTransition();
   // pending은 다시 그려진 뒤에야 반영되므로, 그 사이의 두 번째 제출(Enter 연타)은 ref로 막는다
   const submittingRef = useRef(false);
 
   const allFilled = email.trim() !== "" && password !== "" && passwordConfirm !== "";
-
-  const showToast = (message: string) =>
-    setToast((prev) => ({ id: (prev?.id ?? 0) + 1, message }));
-  const closeToast = useCallback(() => setToast(null), []);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,9 +42,7 @@ export default function SignupForm() {
 
   return (
     <>
-      {toast && (
-        <Toast key={toast.id} message={toast.message} onClose={closeToast} />
-      )}
+      {toastElement}
       {/* 입력 검사는 위에서 직접 하고 한국어 토스트로 알린다 */}
       <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-6">
         <AuthInput

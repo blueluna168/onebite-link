@@ -38,11 +38,21 @@ export const updateSession = async (request: NextRequest) => {
   const { data } = await supabase.auth.getClaims();
 
   // 로그인하지 않은 사용자가 보호된 페이지에 오면 로그인 페이지로 보낸다.
-  if (!data?.claims && isProtectedPath(request.nextUrl.pathname)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.search = "";
-    const redirectResponse = NextResponse.redirect(loginUrl);
+  // 비밀번호 재설정 페이지는 메일 링크로 세션이 생겨야 쓸 수 있으니 비밀번호 찾기로 보낸다.
+  const { pathname } = request.nextUrl;
+  const redirectPath = data?.claims
+    ? null
+    : isProtectedPath(pathname)
+      ? "/login"
+      : pathname === "/reset-password"
+        ? "/forgot-password"
+        : null;
+
+  if (redirectPath) {
+    const targetUrl = request.nextUrl.clone();
+    targetUrl.pathname = redirectPath;
+    targetUrl.search = "";
+    const redirectResponse = NextResponse.redirect(targetUrl);
     // 세션을 정리하며 바뀐 쿠키(만료된 토큰 삭제 등)를 리다이렉트 응답에도 옮겨 담는다.
     for (const cookie of supabaseResponse.cookies.getAll()) {
       redirectResponse.cookies.set(cookie);

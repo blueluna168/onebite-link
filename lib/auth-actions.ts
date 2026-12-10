@@ -1,9 +1,15 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import { PASSWORD_RULE_MESSAGE, validateSignup } from "./auth";
+import {
+  INVALID_EMAIL_MESSAGE,
+  isValidEmail,
+  PASSWORD_RULE_MESSAGE,
+  validateNewPassword,
+  validateSignup,
+} from "./auth";
 
 export type SignupState = { error?: string };
 
@@ -79,6 +85,99 @@ export async function signIn(formData: FormData): Promise<LoginState> {
   if (error) {
     return {
       error: (error.code && LOGIN_ERROR_MESSAGES[error.code]) ?? DEFAULT_LOGIN_ERROR,
+    };
+  }
+
+  redirect("/");
+}
+
+const TOO_MANY_REQUESTS = "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+
+export type PasswordResetRequestState = { error?: string; sent?: boolean };
+
+const RESET_REQUEST_ERROR_MESSAGES: Record<string, string> = {
+  email_address_invalid: INVALID_EMAIL_MESSAGE,
+  validation_failed: INVALID_EMAIL_MESSAGE,
+  over_email_send_rate_limit:
+    "메일을 너무 자주 요청했습니다. 잠시 후 다시 시도해 주세요.",
+  over_request_rate_limit: TOO_MANY_REQUESTS,
+  email_address_not_authorized: "이 이메일 주소로는 메일을 보낼 수 없습니다.",
+};
+
+// 입력한 이메일로 비밀번호 재설정 링크를 보낸다.
+// 링크를 누르면 /auth/callback 에서 세션을 만든 뒤 /reset-password 로 이동한다.
+export async function requestPasswordReset(
+  formData: FormData,
+): Promise<PasswordResetRequestState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { error: "이메일을 입력해 주세요." };
+  if (!isValidEmail(email)) return { error: INVALID_EMAIL_MESSAGE };
+
+  const redirectTo = new URL(
+    "/auth/callback?next=/reset-password",
+    await getOrigin(),
+  ).href;
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo,
+  });
+
+  // 가입하지 않은 이메일이어도 Supabase는 오류를 내지 않는다.
+  // (가입 여부를 알려 주지 않기 위해서) 그래서 화면에도 똑같이 "보냈다"고 안내한다.
+  if (error) {
+    return {
+      error:
+        (error.code && RESET_REQUEST_ERROR_MESSAGES[error.code]) ??
+        "메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    };
+  }
+  return { sent: true };
+}
+
+// 메일 속 링크가 돌아올 이 사이트의 주소 (예: http://localhost:3000)
+async function getOrigin(): Promise<string> {
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  return `${proto}://${host}`;
+}
+
+export type ResetPasswordState = { error?: string };
+
+const RESET_EXPIRED_MESSAGE =
+  "재설정 링크가 만료되었습니다. 비밀번호 찾기를 다시 진행해 주세요.";
+
+const UPDATE_PASSWORD_ERROR_MESSAGES: Record<string, string> = {
+  same_password: "지금 쓰는 비밀번호와 다른 비밀번호를 입력해 주세요.",
+  weak_password: PASSWORD_RULE_MESSAGE,
+  session_not_found: RESET_EXPIRED_MESSAGE,
+  session_expired: RESET_EXPIRED_MESSAGE,
+  over_request_rate_limit: TOO_MANY_REQUESTS,
+};
+
+// 재설정 링크로 만들어진 세션의 사용자 비밀번호를 바꾸고 인덱스로 보낸다.
+export async function resetPassword(
+  formData: FormData,
+): Promise<ResetPasswordState> {
+  const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
+
+  const invalid = validateNewPassword(password, passwordConfirm);
+  if (invalid) return { error: invalid };
+
+  const supabase = createClient(await cookies());
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return { error: RESET_EXPIRED_MESSAGE };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return {
+      error:
+        (error.code && UPDATE_PASSWORD_ERROR_MESSAGES[error.code]) ??
+        "비밀번호를 바꾸지 못했습니다. 잠시 후 다시 시도해 주세요.",
     };
   }
 

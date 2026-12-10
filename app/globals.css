@@ -15,6 +15,8 @@
   --error: #f04452;
   --error-hover: #d93a47;
   --success: #30b06e;
+  /* 보조 링크(비밀번호 찾기): 액센트 파랑과 구분되는 옅은 보라. 배경 대비 3.43:1 */
+  --link-sub: #8b6cf6;
   --input-bg: #f4f4f4;
   --hover-bg: #f2f4f6;
   --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
