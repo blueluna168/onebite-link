@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Folder } from "@/lib/types";
 import FolderList from "./folder-list";
+import LogoutButton from "./logout-button";
 
 type SidebarProps = {
   folders: Folder[];
@@ -49,6 +50,10 @@ export default function Sidebar({
           />
         </div>
       </nav>
+      {/* 폴더 목록과 구분되도록 위에 옅은 선을 두고 맨 아래에 둔다 */}
+      <div className="mt-3 border-t border-[rgba(0,0,0,0.06)] pt-2">
+        <LogoutButton />
+      </div>
     </aside>
   );
 }

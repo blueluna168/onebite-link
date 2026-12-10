@@ -45,6 +45,14 @@ export async function signUp(formData: FormData): Promise<SignupState> {
   redirect("/");
 }
 
+// 세션 쿠키를 지우고 로그인 페이지로 보낸다.
+// 쿠키가 바뀌므로 브라우저에 남아 있던 보호 페이지 캐시도 함께 비워진다.
+export async function signOut(): Promise<void> {
+  const supabase = createClient(await cookies());
+  await supabase.auth.signOut();
+  redirect("/login");
+}
+
 export type LoginState = { error?: string };
 
 const LOGIN_ERROR_MESSAGES: Record<string, string> = {
