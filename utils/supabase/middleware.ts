@@ -35,7 +35,30 @@ export const updateSession = async (request: NextRequest) => {
 
   // Reading the claims is what refreshes an expired session and triggers
   // `setAll` above. Without a session cookie this makes no network request.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+
+  // 로그인하지 않은 사용자가 보호된 페이지에 오면 로그인 페이지로 보낸다.
+  if (!data?.claims && isProtectedPath(request.nextUrl.pathname)) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    // 세션을 정리하며 바뀐 쿠키(만료된 토큰 삭제 등)를 리다이렉트 응답에도 옮겨 담는다.
+    for (const cookie of supabaseResponse.cookies.getAll()) {
+      redirectResponse.cookies.set(cookie);
+    }
+    return redirectResponse;
+  }
 
   return supabaseResponse
 };
+
+// 로그인한 사용자만 볼 수 있는 페이지: 인덱스, 폴더별, 미지정, 새 링크
+function isProtectedPath(pathname: string) {
+  return (
+    pathname === "/" ||
+    pathname === "/new" ||
+    pathname === "/unassigned" ||
+    pathname.startsWith("/folder/")
+  );
+}

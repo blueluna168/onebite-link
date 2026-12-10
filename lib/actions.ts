@@ -11,11 +11,13 @@ import {
 } from "./folders";
 import { addLink, editLink, LINKS_TAG, removeLink } from "./links";
 import { fetchOpenGraph, OpenGraphError, parseHttpUrl } from "./og";
+import { requireUser } from "./session";
 import { UNASSIGNED_LABEL } from "./types";
 
 export type LinkFormState = { error?: string };
 
 export async function createLink(formData: FormData): Promise<LinkFormState> {
+  await requireUser();
   const rawUrl = formData.get("url");
   const url = typeof rawUrl === "string" ? parseHttpUrl(rawUrl) : null;
   if (!url) {
@@ -59,6 +61,7 @@ export async function updateLink(
   id: string,
   formData: FormData,
 ): Promise<EditLinkState> {
+  await requireUser();
   if (typeof id !== "string" || !id) {
     return { ok: false, error: "링크를 찾을 수 없습니다." };
   }
@@ -97,6 +100,7 @@ export async function updateLink(
 }
 
 export async function deleteLink(id: string): Promise<void> {
+  await requireUser();
   if (typeof id !== "string" || !id) return;
   await removeLink(id);
   updateTag(LINKS_TAG);
@@ -127,6 +131,7 @@ function parseFolderName(
 export async function createFolder(
   formData: FormData,
 ): Promise<FolderFormState> {
+  await requireUser();
   const parsed = parseFolderName(formData);
   if ("error" in parsed) return { ok: false, error: parsed.error };
 
@@ -144,6 +149,7 @@ export async function updateFolder(
   id: string,
   formData: FormData,
 ): Promise<FolderFormState> {
+  await requireUser();
   if (typeof id !== "string" || !id) {
     return { ok: false, error: "폴더를 찾을 수 없습니다." };
   }
@@ -170,6 +176,7 @@ export async function deleteFolder(
   id: string,
   redirectHome: boolean,
 ): Promise<void> {
+  await requireUser();
   if (typeof id !== "string" || !id) return;
   await removeFolder(id);
   updateTag(FOLDERS_TAG);
