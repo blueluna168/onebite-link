@@ -44,3 +44,35 @@ export async function signUp(formData: FormData): Promise<SignupState> {
 
   redirect("/");
 }
+
+export type LoginState = { error?: string };
+
+const LOGIN_ERROR_MESSAGES: Record<string, string> = {
+  invalid_credentials: "이메일 또는 비밀번호가 올바르지 않습니다.",
+  email_not_confirmed: "이메일 인증을 마친 뒤 로그인해 주세요.",
+  user_banned: "이용이 제한된 계정입니다.",
+  over_request_rate_limit: "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+  email_provider_disabled: "지금은 이메일로 로그인할 수 없습니다.",
+};
+
+const DEFAULT_LOGIN_ERROR = "로그인에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+
+export async function signIn(formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+
+  if (!email || !password) {
+    return { error: "이메일과 비밀번호를 모두 입력해 주세요." };
+  }
+
+  const supabase = createClient(await cookies());
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    return {
+      error: (error.code && LOGIN_ERROR_MESSAGES[error.code]) ?? DEFAULT_LOGIN_ERROR,
+    };
+  }
+
+  redirect("/");
+}
