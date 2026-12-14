@@ -1,7 +1,8 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSiteUrl } from "@/lib/site";
 import { createClient } from "@/utils/supabase/server";
 import {
   INVALID_EMAIL_MESSAGE,
@@ -100,11 +101,10 @@ export async function signIn(formData: FormData): Promise<LoginState> {
 
 // 카카오 로그인 화면으로 보낸다.
 // 카카오에서 동의를 마치면 /auth/callback 에서 세션을 만든 뒤 인덱스로 이동한다.
+// 돌아올 주소는 요청 헤더(Host 등)가 아닌 고정된 사이트 주소로 만든다.
+// 헤더는 요청한 쪽이 바꿀 수 있어서, 그 값으로 만든 주소는 다른 사이트로 보내는 데 악용될 수 있다.
 export async function signInWithKakao(): Promise<LoginState> {
-  const redirectTo = new URL(
-    "/auth/callback?flow=oauth",
-    await getOrigin(),
-  ).href;
+  const redirectTo = new URL("/auth/callback?flow=oauth", getSiteUrl()).href;
 
   const supabase = createClient(await cookies());
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -145,7 +145,7 @@ export async function requestPasswordReset(
 
   const redirectTo = new URL(
     "/auth/callback?next=/reset-password",
-    await getOrigin(),
+    getSiteUrl(),
   ).href;
 
   const supabase = createClient(await cookies());
@@ -163,16 +163,6 @@ export async function requestPasswordReset(
     };
   }
   return { sent: true };
-}
-
-// 메일 속 링크가 돌아올 이 사이트의 주소 (예: http://localhost:3000)
-async function getOrigin(): Promise<string> {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
 }
 
 export type ResetPasswordState = { error?: string };
