@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import { validateSignup } from "@/lib/auth";
 import { signUp } from "@/lib/auth-actions";
@@ -79,6 +80,16 @@ export default function SignupForm() {
         >
           {pending ? "가입하는 중…" : "회원가입"}
         </button>
+        <p className="-mt-2 text-center text-[14px] leading-[1.4] text-[var(--text-sub)]">
+          가입 시 수집하는 정보와 이용 목적은{" "}
+          <Link
+            href="/privacy"
+            className="link-hover font-bold text-[var(--accent)]"
+          >
+            개인정보 처리방침
+          </Link>
+          에서 확인할 수 있어요.
+        </p>
       </form>
     </>
   );

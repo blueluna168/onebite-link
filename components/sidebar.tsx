@@ -53,6 +53,13 @@ export default function Sidebar({
       {/* 폴더 목록과 구분되도록 위에 옅은 선을 두고 맨 아래에 둔다 */}
       <div className="mt-3 border-t border-[rgba(0,0,0,0.06)] pt-2">
         <LogoutButton />
+        {/* 로그아웃보다 덜 눈에 띄게 작은 회색 글씨로 둔다 */}
+        <Link
+          href="/privacy"
+          className="nav-item flex rounded-[12px] px-3 py-2 text-[14px] leading-[1.4] text-[var(--text-sub)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          개인정보 처리방침
+        </Link>
       </div>
     </aside>
   );

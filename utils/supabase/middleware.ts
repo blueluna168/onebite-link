@@ -64,6 +64,8 @@ export const updateSession = async (request: NextRequest) => {
 };
 
 // 로그인한 사용자만 볼 수 있는 페이지: 인덱스, 폴더별, 미지정, 새 링크
+// 여기에 없는 페이지(로그인·회원가입·개인정보 처리방침 /privacy 등)는 누구나 볼 수 있다.
+// 개인정보 처리방침은 법상 로그인 없이 볼 수 있어야 하므로 여기에 넣지 않는다.
 function isProtectedPath(pathname: string) {
   return (
     pathname === "/" ||
