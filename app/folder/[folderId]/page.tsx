@@ -5,6 +5,7 @@ import AppShell from "@/components/app-shell";
 import LinkGrid from "@/components/link-grid";
 import { getFolders } from "@/lib/folders";
 import { getLinks } from "@/lib/links";
+import { requireUser } from "@/lib/session";
 
 // 폴더 페이지는 미리 만들어 두지 않고 방문할 때마다 그린다.
 // (generateStaticParams로 미리 만들어 두면, 링크·폴더를 바꾼 직후의 첫 방문에
@@ -15,7 +16,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/folder/[folderId]">): Promise<Metadata> {
   const { folderId } = await params;
-  const folder = (await getFolders()).find((f) => f.id === folderId);
+  const folder = (await getFolders(await requireUser())).find(
+    (f) => f.id === folderId,
+  );
   return { title: folder ? `${folder.name} | 한입 링크` : "한입 링크" };
 }
 
@@ -43,7 +46,12 @@ function FolderPageFallback() {
 }
 
 async function FolderContent({ folderId }: { folderId: string }) {
-  const [folders, links] = await Promise.all([getFolders(), getLinks()]);
+  const userId = await requireUser();
+  const [folders, links] = await Promise.all([
+    getFolders(userId),
+    getLinks(userId),
+  ]);
+  // 다른 사용자의 폴더는 목록에 없으므로 없는 폴더처럼 404가 된다.
   const folder = folders.find((f) => f.id === folderId);
   if (!folder) notFound();
 

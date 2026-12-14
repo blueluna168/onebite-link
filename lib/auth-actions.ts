@@ -10,6 +10,13 @@ import {
   validateNewPassword,
   validateSignup,
 } from "./auth";
+import { getUserId } from "./session";
+
+// 브라우저가 지금 쿠키 기준으로 로그인된 사용자가 누구인지 물어볼 때 쓴다.
+// (다른 탭에서 로그아웃하거나 다른 계정으로 로그인했는지 확인하는 용도)
+export async function getCurrentUserId(): Promise<string | null> {
+  return getUserId();
+}
 
 export type SignupState = { error?: string };
 

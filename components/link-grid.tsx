@@ -44,3 +44,20 @@ export default function LinkGrid({
     </ul>
   );
 }
+
+// 링크 목록을 불러오는 동안 보여 주는 자리 표시
+export function LinkGridFallback() {
+  return (
+    <ul
+      aria-hidden="true"
+      className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2"
+    >
+      {[0, 1, 2, 3].map((i) => (
+        <li
+          key={i}
+          className="card h-[240px] rounded-[16px] bg-[var(--card)]"
+        />
+      ))}
+    </ul>
+  );
+}

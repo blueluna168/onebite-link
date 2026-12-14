@@ -4,12 +4,12 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   addFolder,
-  FOLDERS_TAG,
+  foldersTag,
   getFolders,
   removeFolder,
   renameFolder,
 } from "./folders";
-import { addLink, editLink, LINKS_TAG, removeLink } from "./links";
+import { addLink, editLink, linksTag, removeLink } from "./links";
 import { fetchOpenGraph, OpenGraphError, parseHttpUrl } from "./og";
 import { requireUser } from "./session";
 import { UNASSIGNED_LABEL } from "./types";
@@ -17,7 +17,7 @@ import { UNASSIGNED_LABEL } from "./types";
 export type LinkFormState = { error?: string };
 
 export async function createLink(formData: FormData): Promise<LinkFormState> {
-  await requireUser();
+  const userId = await requireUser();
   const rawUrl = formData.get("url");
   const url = typeof rawUrl === "string" ? parseHttpUrl(rawUrl) : null;
   if (!url) {
@@ -25,7 +25,7 @@ export async function createLink(formData: FormData): Promise<LinkFormState> {
   }
 
   const folderId = formData.get("folderId");
-  const folders = await getFolders();
+  const folders = await getFolders(userId);
   if (typeof folderId !== "string" || !folders.some((f) => f.id === folderId)) {
     return { error: "폴더를 선택해 주세요." };
   }
@@ -50,7 +50,7 @@ export async function createLink(formData: FormData): Promise<LinkFormState> {
     folderId,
   });
 
-  updateTag(LINKS_TAG);
+  updateTag(linksTag(userId));
   redirect(`/folder/${folderId}`);
 }
 
@@ -61,7 +61,7 @@ export async function updateLink(
   id: string,
   formData: FormData,
 ): Promise<EditLinkState> {
-  await requireUser();
+  const userId = await requireUser();
   if (typeof id !== "string" || !id) {
     return { ok: false, error: "링크를 찾을 수 없습니다." };
   }
@@ -83,11 +83,11 @@ export async function updateLink(
   // 빈 값은 미지정. 그 외에는 실제로 있는 폴더여야 한다.
   const rawFolderId = formData.get("folderId");
   const folderId = typeof rawFolderId === "string" ? rawFolderId : "";
-  if (folderId && !(await getFolders()).some((f) => f.id === folderId)) {
+  if (folderId && !(await getFolders(userId)).some((f) => f.id === folderId)) {
     return { ok: false, error: "선택한 폴더를 찾을 수 없습니다." };
   }
 
-  const found = await editLink(id, { folderId, title, description });
+  const found = await editLink(userId, id, { folderId, title, description });
   if (!found) {
     return {
       ok: false,
@@ -95,15 +95,15 @@ export async function updateLink(
     };
   }
 
-  updateTag(LINKS_TAG);
+  updateTag(linksTag(userId));
   return { ok: true };
 }
 
 export async function deleteLink(id: string): Promise<void> {
-  await requireUser();
+  const userId = await requireUser();
   if (typeof id !== "string" || !id) return;
-  await removeLink(id);
-  updateTag(LINKS_TAG);
+  await removeLink(userId, id);
+  updateTag(linksTag(userId));
 }
 
 export type FolderFormState = { ok: boolean; error?: string };
@@ -131,17 +131,17 @@ function parseFolderName(
 export async function createFolder(
   formData: FormData,
 ): Promise<FolderFormState> {
-  await requireUser();
+  const userId = await requireUser();
   const parsed = parseFolderName(formData);
   if ("error" in parsed) return { ok: false, error: parsed.error };
 
-  const result = await addFolder(parsed.name);
+  const result = await addFolder(userId, parsed.name);
   if (!result.ok) {
     return { ok: false, error: "같은 이름의 폴더가 이미 있습니다." };
   }
 
   // 사이드바 등 폴더 목록을 쓰는 화면이 바로 새 목록을 보도록 캐시를 만료시킨다.
-  updateTag(FOLDERS_TAG);
+  updateTag(foldersTag(userId));
   return { ok: true };
 }
 
@@ -149,14 +149,14 @@ export async function updateFolder(
   id: string,
   formData: FormData,
 ): Promise<FolderFormState> {
-  await requireUser();
+  const userId = await requireUser();
   if (typeof id !== "string" || !id) {
     return { ok: false, error: "폴더를 찾을 수 없습니다." };
   }
   const parsed = parseFolderName(formData);
   if ("error" in parsed) return { ok: false, error: parsed.error };
 
-  const result = await renameFolder(id, parsed.name);
+  const result = await renameFolder(userId, id, parsed.name);
   if (!result.ok) {
     return {
       ok: false,
@@ -167,7 +167,7 @@ export async function updateFolder(
     };
   }
 
-  updateTag(FOLDERS_TAG);
+  updateTag(foldersTag(userId));
   return { ok: true };
 }
 
@@ -176,9 +176,9 @@ export async function deleteFolder(
   id: string,
   redirectHome: boolean,
 ): Promise<void> {
-  await requireUser();
+  const userId = await requireUser();
   if (typeof id !== "string" || !id) return;
-  await removeFolder(id);
-  updateTag(FOLDERS_TAG);
+  await removeFolder(userId, id);
+  updateTag(foldersTag(userId));
   if (redirectHome === true) redirect("/");
 }

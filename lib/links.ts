@@ -1,9 +1,14 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { cookies } from "next/headers";
+import { createClient as createSessionClient } from "@/utils/supabase/server";
 import { createClient } from "@/utils/supabase/static";
 import type { Folder, LinkItem } from "./types";
 
 // 링크는 Supabase의 links 테이블에 보관한다.
-export const LINKS_TAG = "links";
+// 캐시는 사용자마다 따로 두고, 그 사용자의 링크가 바뀌면 이 태그로 만료시킨다.
+export function linksTag(userId: string): string {
+  return `links-${userId}`;
+}
 
 type LinkRow = {
   id: number;
@@ -29,22 +34,26 @@ function toLinkItem(row: LinkRow): LinkItem {
   };
 }
 
-// links 테이블의 링크를 최근에 저장한 것부터 가져온다.
-export async function getLinks(): Promise<LinkItem[]> {
+// 사용자의 링크를 최근에 저장한 것부터 가져온다.
+// userId가 캐시 키에 들어가므로, 다른 계정으로 로그인하면 그 계정의 목록을 처음부터 새로 불러온다.
+export async function getLinks(userId: string): Promise<LinkItem[]> {
   "use cache";
   cacheLife("max");
-  cacheTag(LINKS_TAG);
+  cacheTag(linksTag(userId));
 
   const { data, error } = await createClient()
     .from("links")
     .select(LINK_COLUMNS)
+    .eq("user_id", userId)
     .order("id", { ascending: false });
   if (error) throw new Error(`링크 목록을 불러오지 못했습니다. ${error.message}`);
   return (data as LinkRow[]).map(toLinkItem);
 }
 
 export async function addLink(link: Omit<LinkItem, "id">): Promise<LinkItem> {
-  const { data, error } = await createClient()
+  // user_id는 테이블 기본값(auth.uid())으로 채워지므로, 로그인한 사용자의 세션으로 요청한다.
+  const supabase = createSessionClient(await cookies());
+  const { data, error } = await supabase
     .from("links")
     .insert({
       url: link.url,
@@ -60,6 +69,7 @@ export async function addLink(link: Omit<LinkItem, "id">): Promise<LinkItem> {
 }
 
 export async function editLink(
+  userId: string,
   id: string,
   changes: Pick<LinkItem, "folderId" | "title" | "description">,
 ): Promise<boolean> {
@@ -75,18 +85,23 @@ export async function editLink(
       folder_id: changes.folderId || null,
     })
     .eq("id", id)
+    .eq("user_id", userId)
     .select("id");
   if (error) throw new Error(`링크를 수정하지 못했습니다. ${error.message}`);
-  // 바뀐 행이 없으면 이미 삭제된 링크다.
+  // 바뀐 행이 없으면 이미 삭제되었거나 다른 사용자의 링크다.
   return data.length > 0;
 }
 
-export async function removeLink(id: string): Promise<void> {
+export async function removeLink(userId: string, id: string): Promise<void> {
   // 테이블의 id는 숫자라서, 숫자가 아닌 값은 지울 것이 없다.
   if (!/^\d+$/.test(id)) return;
 
-  // 이미 없는 링크면 지워지는 행이 없을 뿐 오류는 아니다.
-  const { error } = await createClient().from("links").delete().eq("id", id);
+  // 이미 없거나 다른 사용자의 링크면 지워지는 행이 없을 뿐 오류는 아니다.
+  const { error } = await createClient()
+    .from("links")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", userId);
   if (error) throw new Error(`링크를 삭제하지 못했습니다. ${error.message}`);
 }
 
