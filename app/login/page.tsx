@@ -4,7 +4,8 @@ import AuthLayout from "@/components/auth-layout";
 import LoginForm from "@/components/login-form";
 
 export const metadata: Metadata = {
-  title: "로그인 | 한입 링크",
+  title: "로그인",
+  description: "한입 링크에 로그인하고 저장한 링크를 확인하세요.",
 };
 
 // 카카오 로그인에 실패하면 /auth/callback 이 ?error=oauth 를 붙여 이리로 보낸다.

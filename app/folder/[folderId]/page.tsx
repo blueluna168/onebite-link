@@ -19,7 +19,11 @@ export async function generateMetadata({
   const folder = (await getFolders(await requireUser())).find(
     (f) => f.id === folderId,
   );
-  return { title: folder ? `${folder.name} | 한입 링크` : "한입 링크" };
+  if (!folder) return { title: "폴더를 찾을 수 없음" };
+  return {
+    title: folder.name,
+    description: `'${folder.name}' 폴더에 저장한 링크 모음`,
+  };
 }
 
 export default function FolderPage({

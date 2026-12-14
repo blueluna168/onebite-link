@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import AppShell from "@/components/app-shell";
 import LinkGrid, { LinkGridFallback } from "@/components/link-grid";
 import { getFolders } from "@/lib/folders";
 import { getLinks } from "@/lib/links";
 import { requireUser } from "@/lib/session";
+
+// 제목은 루트 레이아웃의 기본값(한입 링크)을 그대로 쓴다.
+export const metadata: Metadata = {
+  description: "저장한 모든 링크를 한눈에 모아 봅니다.",
+};
 
 export default function Home() {
   return (

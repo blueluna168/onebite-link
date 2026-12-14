@@ -8,7 +8,8 @@ import { requireUser } from "@/lib/session";
 import { UNASSIGNED_LABEL } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: `${UNASSIGNED_LABEL} | 한입 링크`,
+  title: UNASSIGNED_LABEL,
+  description: "폴더를 지정하지 않은 링크 모음",
 };
 
 export default function UnassignedPage() {

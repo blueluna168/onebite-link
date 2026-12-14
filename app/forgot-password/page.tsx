@@ -4,7 +4,8 @@ import AuthLayout from "@/components/auth-layout";
 import ForgotPasswordForm from "@/components/forgot-password-form";
 
 export const metadata: Metadata = {
-  title: "비밀번호 찾기 | 한입 링크",
+  title: "비밀번호 찾기",
+  description: "가입한 이메일로 비밀번호 재설정 링크를 받습니다.",
 };
 
 // 메일 속 재설정 링크가 만료되었으면 /auth/callback 이 ?error=link 를 붙여 이리로 보낸다.

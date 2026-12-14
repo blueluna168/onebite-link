@@ -3,7 +3,8 @@ import AuthLayout from "@/components/auth-layout";
 import ResetPasswordForm from "@/components/reset-password-form";
 
 export const metadata: Metadata = {
-  title: "비밀번호 재설정 | 한입 링크",
+  title: "비밀번호 재설정",
+  description: "새 비밀번호를 설정합니다.",
 };
 
 // 메일 속 재설정 링크(/auth/callback)를 거쳐 세션이 생긴 뒤에 오는 페이지.

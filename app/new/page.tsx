@@ -6,7 +6,8 @@ import { getFolders } from "@/lib/folders";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "새 링크 | 한입 링크",
+  title: "새 링크",
+  description: "주소를 입력해 새 링크를 폴더에 저장합니다.",
 };
 
 export default function NewLinkPage() {
