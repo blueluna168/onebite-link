@@ -1,10 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
-import { createClient as createSessionClient } from "@/utils/supabase/server";
-import { createClient } from "@/utils/supabase/static";
+import { createClient } from "@/utils/supabase/server";
 import type { Folder, LinkItem } from "./types";
 
 // 링크는 Supabase의 links 테이블에 보관한다.
+// 테이블에 RLS가 걸려 있어서, 모든 요청은 로그인한 사용자의 세션으로 보낸다.
 // 캐시는 사용자마다 따로 두고, 그 사용자의 링크가 바뀌면 이 태그로 만료시킨다.
 export function linksTag(userId: string): string {
   return `links-${userId}`;
@@ -35,13 +35,13 @@ function toLinkItem(row: LinkRow): LinkItem {
 }
 
 // 사용자의 링크를 최근에 저장한 것부터 가져온다.
-// userId가 캐시 키에 들어가므로, 다른 계정으로 로그인하면 그 계정의 목록을 처음부터 새로 불러온다.
+// 세션 쿠키를 읽어야 해서 private 캐시를 쓴다. 결과는 서버에 남지 않고 브라우저 라우터 캐시에만 남는다.
 export async function getLinks(userId: string): Promise<LinkItem[]> {
-  "use cache";
+  "use cache: private";
   cacheLife("max");
   cacheTag(linksTag(userId));
 
-  const { data, error } = await createClient()
+  const { data, error } = await createClient(await cookies())
     .from("links")
     .select(LINK_COLUMNS)
     .eq("user_id", userId)
@@ -51,8 +51,8 @@ export async function getLinks(userId: string): Promise<LinkItem[]> {
 }
 
 export async function addLink(link: Omit<LinkItem, "id">): Promise<LinkItem> {
-  // user_id는 테이블 기본값(auth.uid())으로 채워지므로, 로그인한 사용자의 세션으로 요청한다.
-  const supabase = createSessionClient(await cookies());
+  // user_id는 테이블 기본값(auth.uid())으로 채워진다.
+  const supabase = createClient(await cookies());
   const { data, error } = await supabase
     .from("links")
     .insert({
@@ -76,7 +76,7 @@ export async function editLink(
   // 테이블의 id는 숫자라서, 숫자가 아닌 값은 조회하기 전에 걸러낸다.
   if (!/^\d+$/.test(id)) return false;
 
-  const { data, error } = await createClient()
+  const { data, error } = await createClient(await cookies())
     .from("links")
     .update({
       title: changes.title,
@@ -97,7 +97,7 @@ export async function removeLink(userId: string, id: string): Promise<void> {
   if (!/^\d+$/.test(id)) return;
 
   // 이미 없거나 다른 사용자의 링크면 지워지는 행이 없을 뿐 오류는 아니다.
-  const { error } = await createClient()
+  const { error } = await createClient(await cookies())
     .from("links")
     .delete()
     .eq("id", id)
