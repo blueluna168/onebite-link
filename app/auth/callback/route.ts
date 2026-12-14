@@ -3,11 +3,18 @@ import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
 
-// Supabase 인증 메일(비밀번호 재설정 등)의 링크가 돌아오는 곳.
+// Supabase 인증 메일(비밀번호 재설정 등)의 링크와 소셜 로그인(카카오)이 돌아오는 곳.
 // 링크에 담긴 값으로 세션을 만든 뒤 next 로 받은 페이지로 보낸다.
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const next = safeNextPath(searchParams.get("next"));
+  const isOAuth = searchParams.get("flow") === "oauth";
+
+  // 카카오 동의 화면에서 사용자가 직접 취소한 경우: 오류 없이 로그인 페이지로 돌려보낸다.
+  if (isOAuth && searchParams.get("error") === "access_denied") {
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
@@ -29,6 +36,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (ok) return NextResponse.redirect(new URL(next, request.url));
+
+  // 소셜 로그인 실패 (카카오 쪽 오류, 세션 교환 실패 등)
+  if (isOAuth) {
+    return NextResponse.redirect(new URL("/login?error=oauth", request.url));
+  }
 
   // 링크가 만료되었거나 이미 쓰였거나, 요청한 브라우저가 아닌 곳에서 연 경우
   return NextResponse.redirect(

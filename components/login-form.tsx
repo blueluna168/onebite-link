@@ -3,12 +3,18 @@
 import { useRef, useState, useTransition } from "react";
 import { signIn } from "@/lib/auth-actions";
 import AuthInput from "./auth-input";
+import KakaoLoginButton from "./kakao-login-button";
 import { useToast } from "./toast";
 
-export default function LoginForm() {
+type LoginFormProps = {
+  // 카카오 로그인에 실패해 돌아왔을 때 처음부터 보여 줄 오류
+  initialError?: string;
+};
+
+export default function LoginForm({ initialError }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { showToast, toastElement } = useToast();
+  const { showToast, toastElement } = useToast(initialError);
   const [pending, startTransition] = useTransition();
   // pending은 다시 그려진 뒤에야 반영되므로, 그 사이의 두 번째 제출(Enter 연타)은 ref로 막는다
   const submittingRef = useRef(false);
@@ -55,13 +61,16 @@ export default function LoginForm() {
           value={password}
           onChange={setPassword}
         />
-        <button
-          type="submit"
-          disabled={!allFilled || pending}
-          className="btn-primary w-full cursor-pointer rounded-[12px] bg-[var(--accent)] px-5 py-[14px] text-[17px] font-bold leading-[1.4] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:bg-[var(--disabled)] disabled:text-[var(--text-sub)]"
-        >
-          {pending ? "로그인하는 중…" : "로그인"}
-        </button>
+        <div className="flex flex-col gap-3">
+          <button
+            type="submit"
+            disabled={!allFilled || pending}
+            className="btn-primary w-full cursor-pointer rounded-[12px] bg-[var(--accent)] px-5 py-[14px] text-[17px] font-bold leading-[1.4] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:bg-[var(--disabled)] disabled:text-[var(--text-sub)]"
+          >
+            {pending ? "로그인하는 중…" : "로그인"}
+          </button>
+          <KakaoLoginButton onError={showToast} disabled={pending} />
+        </div>
       </form>
     </>
   );

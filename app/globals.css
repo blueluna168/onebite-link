@@ -58,6 +58,21 @@ body {
   transform: scale(0.98);
 }
 
+/* 카카오 버튼은 이미지라 배경색 대신 밝기로 눌림을 표현한다 */
+.btn-kakao {
+  transition:
+    filter 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-kakao:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+
+.btn-kakao:not(:disabled):active {
+  transform: scale(0.98);
+}
+
 .btn-secondary {
   transition:
     background-color 0.2s ease,

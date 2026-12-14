@@ -91,6 +91,29 @@ export async function signIn(formData: FormData): Promise<LoginState> {
   redirect("/");
 }
 
+// 카카오 로그인 화면으로 보낸다.
+// 카카오에서 동의를 마치면 /auth/callback 에서 세션을 만든 뒤 인덱스로 이동한다.
+export async function signInWithKakao(): Promise<LoginState> {
+  const redirectTo = new URL(
+    "/auth/callback?flow=oauth",
+    await getOrigin(),
+  ).href;
+
+  const supabase = createClient(await cookies());
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "kakao",
+    options: { redirectTo },
+  });
+
+  if (error || !data.url) {
+    return {
+      error: "카카오 로그인을 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    };
+  }
+
+  redirect(data.url);
+}
+
 const TOO_MANY_REQUESTS = "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
 
 export type PasswordResetRequestState = { error?: string; sent?: boolean };
